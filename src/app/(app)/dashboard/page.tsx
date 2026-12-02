@@ -2,16 +2,11 @@ import type { Metadata } from "next";
 
 import { CollectionCard } from "@/components/dashboard/CollectionCard";
 import { DashboardSection } from "@/components/dashboard/DashboardSection";
-import { ItemCard } from "@/components/dashboard/ItemCard";
 import { StatsCards } from "@/components/dashboard/StatsCards";
+import { ItemGrid } from "@/components/items/ItemGrid";
 import { requireUserId } from "@/lib/auth/session";
 import { getCollectionStats, getRecentCollections } from "@/lib/db/collections";
-import {
-  type DashboardItem,
-  getItemStats,
-  getPinnedItems,
-  getRecentItems,
-} from "@/lib/db/items";
+import { getItemStats, getPinnedItems, getRecentItems } from "@/lib/db/items";
 import { pluralize } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -22,20 +17,6 @@ export const metadata: Metadata = {
 
 const RECENT_COLLECTIONS_LIMIT = 6;
 const RECENT_ITEMS_LIMIT = 10;
-
-interface ItemGridProps {
-  items: DashboardItem[];
-}
-
-function ItemGrid({ items }: ItemGridProps) {
-  return (
-    <div className="grid gap-4 md:grid-cols-2">
-      {items.map((item) => (
-        <ItemCard key={item.id} item={item} />
-      ))}
-    </div>
-  );
-}
 
 export default async function DashboardPage() {
   const userId = await requireUserId();

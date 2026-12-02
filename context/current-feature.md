@@ -1,18 +1,25 @@
-# Current Feature
+# Current Feature: Items List View
 
-<!-- Feature name and short description -->
+Dynamic items listing page at `/items/[type]` that displays the signed-in user's items filtered by type.
 
 ## Feature Status
 
-<!-- Not started | In progress | Completed -->
+In Progress
 
 ## Goals
 
-<!-- Goals and Requirements -->
+- Dynamic route `/items/[type]` (e.g. `/items/snippets`, `/items/notes`)
+- Fetch and display the user's items filtered by that type
+- Responsive grid of `ItemCard` components, two columns from `md` up
+- Each card has a left border colored by its item type
+- Follow existing codebase patterns
 
 ## Notes
 
-<!-- Any extra notes -->
+- Spec: `context/features/item-list-view-spec.md`.
+- The sidebar already links to `/items/${type.slug}` (`src/components/layout/AppSidebar.tsx`), so `[type]` maps to `ItemType.slug`; the page belongs in the `(app)` route group (`src/app/(app)/items/[type]/page.tsx`) to get the layout shell and auth.
+- Reuse `ItemCard` (`src/components/dashboard/ItemCard.tsx`) and the `DashboardItem` select/mapping in `src/lib/db/items.ts`; add a type-filtered query scoped by `userId` (index `[userId, typeId]` exists).
+- Unknown slugs should 404 (`notFound()`).
 
 ## History
 

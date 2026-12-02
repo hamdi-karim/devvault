@@ -87,6 +87,31 @@ export async function getRecentItems(userId: string, limit: number): Promise<Das
   return items.map(toDashboardItem);
 }
 
+export interface ItemsByType {
+  type: DashboardItemType;
+  items: DashboardItem[];
+}
+
+// A system type (or the user's own type) by slug with the user's items of it,
+// most recently used first. Returns null for an unknown slug.
+export async function getItemsByType(userId: string, slug: string): Promise<ItemsByType | null> {
+  const type = await db.itemType.findFirst({
+    where: { slug, OR: [{ isSystem: true }, { userId }] },
+    select: {
+      slug: true,
+      name: true,
+      icon: true,
+      color: true,
+      items: { where: { userId }, orderBy: recentFirst, select: itemSelect },
+    },
+  });
+
+  if (!type) return null;
+
+  const { items, ...itemType } = type;
+  return { type: itemType, items: items.map(toDashboardItem) };
+}
+
 // System item types in their seeded order, with the user's item count for each.
 export async function getSystemItemTypes(userId: string): Promise<SidebarItemType[]> {
   const types = await db.itemType.findMany({
