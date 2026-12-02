@@ -566,6 +566,7 @@ if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = db;
 | Payments | **Stripe** | Checkout + Customer Portal + webhooks |
 | Styling | **Tailwind CSS v4** + **shadcn/ui** | Lucide icons |
 | Syntax highlighting | e.g. **Shiki** | Server-rendered highlighting |
+| Testing | **Vitest** | Unit tests for server actions and utilities (not components), co-located `*.test.ts` |
 | Markdown editor | TBD | e.g. CodeMirror 6 / Monaco for code, a Markdown editor for notes |
 
 ### Environment variables
@@ -756,6 +757,7 @@ devvault/
 │   ├── migrations/
 │   └── seed.ts                 # seeds system item types
 ├── prisma.config.ts
+├── vitest.config.mts           # unit tests: src/actions/**, src/lib/** (*.test.ts)
 ├── src/
 │   ├── app/
 │   │   ├── (marketing)/page.tsx

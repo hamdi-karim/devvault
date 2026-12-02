@@ -1,18 +1,26 @@
 # Current Feature
 
-<!-- Feature name and short description -->
+**Vitest Setup**: Add Vitest for unit testing server actions and utilities.
 
 ## Feature Status
 
-<!-- Not started | In progress | Completed -->
+In progress
 
 ## Goals
 
-<!-- Goals and Requirements -->
+- Install Vitest and add a `vitest.config.mts` (Node environment, `@/` alias resolved from `tsconfig.json`).
+- `npm test` (single run) and `npm run test:watch` scripts.
+- Scope: server actions (`src/actions/**`) and utilities (`src/lib/**`) only. No component tests, no jsdom.
+- Tests live next to the code as `*.test.ts`.
+- Starter tests for existing pure utilities and one server action (with mocked auth, DB and rate limiting) to establish the pattern.
+- Update the workflow and docs (`context/ai-interaction.md`, `CLAUDE.md`, `context/coding-standards.md`).
 
 ## Notes
 
-<!-- Any extra notes -->
+- Tests must never hit a real database, Redis or email API: mock those modules with `vi.mock`.
+- Mocks and stubbed env vars are reset between tests via config (`mockReset`, `restoreMocks`, `unstubEnvs`). `mockReset` is required: in Vitest 5, `restoreMocks` only restores `vi.spyOn` spies and doesn't clear `vi.fn()` call history.
+- The config is `.mts` because Vite warns that a `.ts` config using ESM syntax is loaded as CommonJS in this (non-`"type": "module"`) project.
+- Vitest 5 has `vite` as a peer dependency (installed explicitly) and requires `@types/node` 22 or 24+, so `@types/node` was bumped to `^24` to match the local Node 24 runtime.
 
 ## History
 

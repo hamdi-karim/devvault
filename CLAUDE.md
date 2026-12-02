@@ -28,7 +28,10 @@ Read the following to get the full context of the project:
 - `npm run db:test`: check the database connection and seeded data
 - `npm run db:prune-users`: delete all dev users except the demo user (dry run unless `-- --confirm`)
 
-No test framework is set up yet.
+- `npm test`: run the Vitest unit tests once
+- `npm run test:watch`: run Vitest in watch mode
+
+Unit tests (Vitest, config in `vitest.config.mts`) cover server actions and utilities only, not components. See the Testing section in `context/coding-standards.md`.
 
 ## Neon MCP
 

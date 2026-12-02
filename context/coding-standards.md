@@ -90,6 +90,16 @@ Example v4 configuration:
 - Return `{ success, data, error }` pattern from actions
 - Display user-friendly error messages via toast
 
+## Testing
+
+- Vitest (`vitest.config.mts`, Node environment); run with `npm test` or `npm run test:watch`
+- Test server actions (`src/actions/`) and utilities (`src/lib/`) only. No component tests
+- Test files sit next to the code they test: `src/lib/format.ts` → `src/lib/format.test.ts`
+- Cover the happy path and the error cases. Skip trivial code; don't write tests just to have them
+- Never hit a real database, Redis, email or OpenAI API: mock those modules with `vi.mock` (see `src/actions/account.test.ts`)
+- Pass time in as an argument (e.g. `now`) or use `vi.useFakeTimers()` instead of depending on the real clock
+- Mocks and env stubs (`vi.stubEnv`) are reset between tests by the config
+
 ## Code Quality
 
 - No commented-out code unless specified
