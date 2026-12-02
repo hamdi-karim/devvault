@@ -1,25 +1,18 @@
-# Current Feature: Three-Column Item Grid on Large Screens
+# Current Feature
 
-**Item Grid Columns**: Show item cards in 3 columns on large screens instead of capping at 2.
+<!-- Feature name and short description -->
 
 ## Feature Status
 
-In progress
+<!-- Not started | In progress | Completed -->
 
 ## Goals
 
-- `ItemGrid` (`src/components/items/ItemGrid.tsx`) uses 3 columns on large screens (`xl:grid-cols-3`), keeping 1 column on mobile and 2 from `md`.
-- Applies to both places that use `ItemGrid`: the `/items/[type]` list page and the dashboard Pinned / Recent sections.
-- Cards stay readable at 3 columns: titles, content previews and tags truncate or wrap without overflowing.
+<!-- Goals and Requirements -->
 
 ## Notes
 
-- Tailwind-only change, no data or query changes.
-- `xl` (1280px) rather than `lg` (1024px): with the expanded sidebar, `lg` leaves cards too narrow. Check this in the browser and adjust if needed.
-- Verify with Playwright on `npm run dev` at mobile, `md`, `lg` and `xl` widths, with the sidebar expanded and collapsed.
-- No unit tests needed (component-only change).
-- Also fixed a pre-existing mobile overflow: below `md` the grid had no column template, so the implicit column grew to the min-content width of the single-line code preview (~8,600px) and cards were clipped on the right. Added `grid-cols-1` (`minmax(0, 1fr)`).
-- Verified with Playwright on `npm run dev` (demo user) on `/items/snippets`, `/items/links` and `/dashboard`: 1 column at 390px, 2 at 768–1279px, 3 from 1280px, no card overflow at any width. Cards are 315px at 1280px with the sidebar expanded (373px collapsed) and cap at 373px from 1536px (`max-w-6xl`). With the sidebar expanded, `lg` would give ~224px cards at 1024px, so `xl` stays.
+<!-- Any extra notes -->
 
 ## History
 
@@ -47,3 +40,4 @@ In progress
 - **Rate Limiting for Auth** (Completed): Upstash Redis rate limiting (`@upstash/ratelimit` + `@upstash/redis`, sliding window) on the auth endpoints and the password change action, via the new `src/lib/rate-limit.ts` (`checkRateLimit`, `getClientIp`, `emailKey`, `rateLimitMessage`, `rateLimitResponse`). Limits: sign-in 5 / 15 min per IP + email **and** 20 / 15 min per IP (checked in `authorize()` before the DB lookup and bcrypt; throws `RateLimitedError`, code `rate_limited`, which `SignInForm` shows as "try again in a few minutes"), register and forgot-password 3 / 1 h per IP, reset-password 5 / 15 min per IP, resend-verification 3 / 15 min per IP + email, `changePasswordAction` 5 / 15 min per user ID. API routes check after Zod validation and return 429 with `Retry-After` and "Too many attempts. Please try again in X minutes."; forgot-password and resend-verification keep their uniform 200 for allowed requests. `ForgotPasswordForm` and `ResendVerificationButton` now show the server's 429 message. Keys are prefixed `devvault:<VERCEL_ENV|development>:rl:<name>` because one Upstash database (`devvault`, AWS `eu-central-1`) is shared by Production, Preview and local dev; emails are SHA-256 hashed in keys. Fails open when the env vars are missing or Upstash errors/times out (1s). New env vars `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` (`.env.example`, `context/project-overview.md`, Vercel Production + Preview). Verified on `npm run dev` against real Upstash with curl (fake `x-forwarded-for`) and Playwright: each limit blocks on the expected request, a fresh IP still signs in, change password blocks on the 6th attempt, fail-open with no env and with an unreachable host. Follow-ups: requests without IP headers share an `"unknown"` key; `reset` is the current window's end, so the shown wait can be shorter than the real one; shared office/NAT IPs share the 20-per-15-min sign-in budget.
 - **Items List View** (Completed): New `/items/[type]` page in the `(app)` route group lists the signed-in user's items of one type (the sidebar type links now work), most recently used first, in a responsive grid of `ItemCard`s (two columns from `md`, left border in the type color). `getItemsByType` (`src/lib/db/items.ts`) loads the type by slug (system types or the user's own) with the user's items in one query, reusing the dashboard item select/mapping; unknown slugs 404 via `notFound()`. The header shows the type icon in its color and the item count; empty types show a "No <type>s yet." message; the page title comes from `SYSTEM_ITEM_TYPES`. `ItemGrid` moved from the dashboard page to `src/components/items/ItemGrid.tsx` and is shared by both pages; `src/proxy.ts` now also protects `/items/*`. Verified with Playwright on `npm run dev` with the demo user: signed-out redirect and callback, snippets count matching the sidebar, empty notes, 404 for an unknown type, 390px mobile layout. Follow-ups: prefer the user's own type (or reserve system slugs) when custom types arrive; no pagination yet, and cards load full item content; `ItemCard` could move from `components/dashboard/` to `components/items/`.
 - **Vitest Setup** (Completed): Vitest 5 (with `vite` 8 as an explicit dev dependency, since Vitest 5 makes it a peer) for unit testing server actions and utilities only, no components. `vitest.config.mts` (`.mts` because Vite warns a `.ts` ESM config loads as CommonJS here) runs in the Node environment, resolves `@/*` via Vite's native `resolve.tsconfigPaths`, only includes `src/actions/**/*.test.ts` and `src/lib/**/*.test.ts`, and resets state between tests with `mockReset` (required: in Vitest 5 `restoreMocks` only restores `vi.spyOn` spies), `restoreMocks` and `unstubEnvs`. New `npm test` (`vitest run`) and `npm run test:watch` scripts; `@types/node` bumped to `^24` to satisfy Vitest's peer range and match Node 24. Starter co-located tests (38): `src/lib/format.test.ts`, `src/lib/auth/callback-url.test.ts` (open redirect cases), `src/lib/validations/auth.test.ts`, and `src/actions/account.test.ts`, which mocks `@/auth`, session, `changePassword`, `deleteUser` and rate limiting with `vi.mock` as the pattern for future actions. Docs: the workflow Test step in `context/ai-interaction.md` now requires Vitest tests and `npm test` before commit; new Testing section in `context/coding-standards.md`; test commands in `CLAUDE.md`; Vitest in the `context/project-overview.md` stack and structure; `test` action added to the feature skill.
+- **Three-Column Item Grid** (Completed): `ItemGrid` (`src/components/items/ItemGrid.tsx`) now shows item cards in 3 columns from `xl` (1280px), 2 from `md` and 1 on mobile, on both `/items/[type]` and the dashboard Pinned / Recent sections. `xl` rather than `lg` because with the expanded sidebar `lg` gives ~224px cards at 1024px. Also fixed a pre-existing mobile overflow: below `md` the grid had no column template, so the implicit column grew to the min-content width of single-line code previews (~8,600px) and cards were clipped; `grid-cols-1` (`minmax(0, 1fr)`) fixes it. Verified with Playwright on `npm run dev` (demo user) on `/items/snippets`, `/items/links` and `/dashboard` at 390–1920px with the sidebar expanded and collapsed: no card overflow, cards 315px at 1280px (expanded) and capped at 373px by `max-w-6xl`.
