@@ -29,7 +29,9 @@
       "Bash(curl -v -s -o /dev/null -m 10 https://api.resend.com/)",
       "Bash(npx shadcn@latest add dialog alert-dialog)",
       "mcp__playwright__browser_run_code_unsafe",
-      "Bash(npm run *)"
+      "Bash(npm run *)",
+      "mcp__playwright__browser_resize",
+      "Bash(git check-ignore *)"
     ],
     "additionalDirectories": [
       "/Users/karimhamdi/workspace/github.com/hamdi-karim/devvault/context"
