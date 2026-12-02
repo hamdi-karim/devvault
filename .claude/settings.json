@@ -31,7 +31,10 @@
       "mcp__playwright__browser_run_code_unsafe",
       "Bash(npm run *)",
       "mcp__playwright__browser_resize",
-      "Bash(git check-ignore *)"
+      "Bash(git check-ignore *)",
+      "Bash(npm ls *)",
+      "Bash(node -e \"console.log\\(require\\('vite/package.json'\\).version\\)\")",
+      "Bash(npm test *)"
     ],
     "additionalDirectories": [
       "/Users/karimhamdi/workspace/github.com/hamdi-karim/devvault/context"
