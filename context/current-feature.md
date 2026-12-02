@@ -1,18 +1,25 @@
-# Current Feature
+# Current Feature: Three-Column Item Grid on Large Screens
 
-<!-- Feature name and short description -->
+**Item Grid Columns**: Show item cards in 3 columns on large screens instead of capping at 2.
 
 ## Feature Status
 
-<!-- Not started | In progress | Completed -->
+In progress
 
 ## Goals
 
-<!-- Goals and Requirements -->
+- `ItemGrid` (`src/components/items/ItemGrid.tsx`) uses 3 columns on large screens (`xl:grid-cols-3`), keeping 1 column on mobile and 2 from `md`.
+- Applies to both places that use `ItemGrid`: the `/items/[type]` list page and the dashboard Pinned / Recent sections.
+- Cards stay readable at 3 columns: titles, content previews and tags truncate or wrap without overflowing.
 
 ## Notes
 
-<!-- Any extra notes -->
+- Tailwind-only change, no data or query changes.
+- `xl` (1280px) rather than `lg` (1024px): with the expanded sidebar, `lg` leaves cards too narrow. Check this in the browser and adjust if needed.
+- Verify with Playwright on `npm run dev` at mobile, `md`, `lg` and `xl` widths, with the sidebar expanded and collapsed.
+- No unit tests needed (component-only change).
+- Also fixed a pre-existing mobile overflow: below `md` the grid had no column template, so the implicit column grew to the min-content width of the single-line code preview (~8,600px) and cards were clipped on the right. Added `grid-cols-1` (`minmax(0, 1fr)`).
+- Verified with Playwright on `npm run dev` (demo user) on `/items/snippets`, `/items/links` and `/dashboard`: 1 column at 390px, 2 at 768–1279px, 3 from 1280px, no card overflow at any width. Cards are 315px at 1280px with the sidebar expanded (373px collapsed) and cap at 373px from 1536px (`max-w-6xl`). With the sidebar expanded, `lg` would give ~224px cards at 1024px, so `xl` stays.
 
 ## History
 
