@@ -1,18 +1,28 @@
-# Current Feature
+# Current Feature: Delete Items
 
-<!-- Feature name and short description -->
+Delete an item from the item drawer, after a shadcn confirmation dialog, with a toast on success.
 
 ## Feature Status
 
-<!-- Not started | In progress | Completed -->
+In Progress
 
 ## Goals
 
-<!-- Goals and Requirements -->
+- Enable the drawer's Delete button (currently disabled, "Coming soon") once the item has loaded.
+- Clicking Delete opens a shadcn `AlertDialog` (already in `src/components/ui/alert-dialog.tsx`) naming the item, with Cancel and a destructive Delete button.
+- New `deleteItem` Server Action in `src/actions/items.ts`: user id from the session, Zod-validated id, returns `ActionResult` (`{ success, data, error }`), try/catch.
+- New `deleteItem(userId, id)` query in `src/lib/db/items.ts` that deletes only the owner's item (e.g. `deleteMany({ where: { id, userId } })`); unknown ids and other users' items both return a "not found" error.
+- On success: close the dialog and the drawer, show a Sonner success toast ("Item deleted"), and `router.refresh()` so dashboard cards, stats and sidebar counts update.
+- On failure: keep the dialog open, show an error toast; the Delete button shows a pending state and can't be double-submitted.
+- Vitest tests for the action (unauthenticated, invalid id, not found, success, thrown error) and the query (user scoping, count result).
 
 ## Notes
 
-<!-- Any extra notes -->
+- "chat-cn" in the request = shadcn/ui; reuse the existing `AlertDialog` (as used for delete account on `/profile`) and Sonner `Toaster`.
+- `ItemCollection` rows cascade on item delete; tags are implicit many-to-many, so only join rows go. Orphaned tags are left as is (same as the edit-mode follow-up).
+- Hard delete (no soft delete / undo), in line with the spec.
+- Favorite and Pin stay disabled; they're out of scope.
+- Follow existing patterns: `unstable_rethrow` in client code around the action call, `ActionResult` from `src/types/action.ts`, mocks as in `src/actions/items.test.ts`.
 
 ## History
 

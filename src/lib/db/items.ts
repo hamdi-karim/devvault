@@ -249,3 +249,11 @@ export async function updateItem(
 
   return toItemDetail(item);
 }
+
+// Permanently deletes one of the user's items. Its collection links and tag
+// links go with it. Returns false when the item doesn't exist or belongs to
+// someone else.
+export async function deleteItem(userId: string, id: string): Promise<boolean> {
+  const { count } = await db.item.deleteMany({ where: { id, userId } });
+  return count > 0;
+}

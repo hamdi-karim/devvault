@@ -1,8 +1,9 @@
 "use client";
 
-import { Check, Copy, Pencil, Pin, Star, Trash2 } from "lucide-react";
+import { Check, Copy, Pencil, Pin, Star } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { DeleteItemDialog } from "@/components/items/DeleteItemDialog";
 import { Button } from "@/components/ui/button";
 import type { ItemDetail } from "@/lib/db/items";
 
@@ -49,10 +50,11 @@ function CopyButton({ text }: CopyButtonProps) {
 interface ItemDrawerActionsProps {
   item: ItemDetail | null;
   onEdit: () => void;
+  onDeleted: () => void;
 }
 
-// Favorite, Pin and Delete are display-only until those mutations exist.
-export function ItemDrawerActions({ item, onEdit }: ItemDrawerActionsProps) {
+// Favorite and Pin are display-only until those mutations exist.
+export function ItemDrawerActions({ item, onEdit, onDeleted }: ItemDrawerActionsProps) {
   const isFavorite = item?.isFavorite ?? false;
   const isPinned = item?.isPinned ?? false;
 
@@ -82,16 +84,7 @@ export function ItemDrawerActions({ item, onEdit }: ItemDrawerActionsProps) {
       <Button variant="ghost" size="icon-sm" disabled={!item} onClick={onEdit} aria-label="Edit" title="Edit">
         <Pencil />
       </Button>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        disabled
-        aria-label="Delete"
-        title={COMING_SOON}
-        className="ml-auto text-destructive"
-      >
-        <Trash2 />
-      </Button>
+      <DeleteItemDialog item={item} onDeleted={onDeleted} />
     </div>
   );
 }
