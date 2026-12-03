@@ -1,6 +1,8 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { SYSTEM_ITEM_TYPES } from "@/lib/constants/item-types";
 import { db } from "@/lib/db";
+import { editableItemFields } from "@/lib/item-fields";
+import type { UpdateItemInput } from "@/lib/validations/item";
 
 export interface DashboardItemType {
   slug: string;
@@ -208,4 +210,42 @@ function toItemDetail({
 export async function getItemDetail(userId: string, id: string): Promise<ItemDetail | null> {
   const item = await db.item.findFirst({ where: { id, userId }, select: itemDetailSelect });
   return item ? toItemDetail(item) : null;
+}
+
+// Updates one of the user's items and returns its new detail. Only writes the
+// fields its type can edit, and replaces its tags with the given names (creating
+// the user's missing tags). Returns null when the item doesn't exist or belongs
+// to someone else.
+export async function updateItem(
+  userId: string,
+  id: string,
+  input: UpdateItemInput,
+): Promise<ItemDetail | null> {
+  const existing = await db.item.findFirst({
+    where: { id, userId },
+    select: { contentType: true, type: { select: { slug: true } } },
+  });
+  if (!existing) return null;
+
+  const fields = editableItemFields(existing);
+  const item = await db.item.update({
+    where: { id, userId },
+    data: {
+      title: input.title,
+      description: input.description,
+      ...(fields.content && { content: input.content }),
+      ...(fields.language && { language: input.language }),
+      ...(fields.url && { url: input.url }),
+      tags: {
+        set: [],
+        connectOrCreate: input.tags.map((name) => ({
+          where: { userId_name: { userId, name } },
+          create: { name, userId },
+        })),
+      },
+    },
+    select: itemDetailSelect,
+  });
+
+  return toItemDetail(item);
 }

@@ -48,10 +48,11 @@ function CopyButton({ text }: CopyButtonProps) {
 
 interface ItemDrawerActionsProps {
   item: ItemDetail | null;
+  onEdit: () => void;
 }
 
-// Favorite, Pin, Edit and Delete are display-only until item mutations exist.
-export function ItemDrawerActions({ item }: ItemDrawerActionsProps) {
+// Favorite, Pin and Delete are display-only until those mutations exist.
+export function ItemDrawerActions({ item, onEdit }: ItemDrawerActionsProps) {
   const isFavorite = item?.isFavorite ?? false;
   const isPinned = item?.isPinned ?? false;
 
@@ -78,7 +79,7 @@ export function ItemDrawerActions({ item }: ItemDrawerActionsProps) {
         <Pin className={isPinned ? "fill-current" : undefined} />
       </Button>
       <CopyButton text={item ? (item.content ?? item.url) : null} />
-      <Button variant="ghost" size="icon-sm" disabled aria-label="Edit" title={COMING_SOON}>
+      <Button variant="ghost" size="icon-sm" disabled={!item} onClick={onEdit} aria-label="Edit" title="Edit">
         <Pencil />
       </Button>
       <Button

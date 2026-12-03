@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { db } from "@/lib/db";
-import { getItemDetail } from "@/lib/db/items";
+import { getItemDetail, updateItem } from "@/lib/db/items";
 
-vi.mock("@/lib/db", () => ({ db: { item: { findFirst: vi.fn() } } }));
+vi.mock("@/lib/db", () => ({ db: { item: { findFirst: vi.fn(), update: vi.fn() } } }));
 
 const row = {
   id: "item-1",
@@ -61,5 +61,65 @@ describe("getItemDetail", () => {
         { id: "col-2", name: "React Patterns" },
       ],
     });
+  });
+});
+
+describe("updateItem", () => {
+  const input = {
+    title: "useDebounce",
+    description: null,
+    content: "export const x = 1;",
+    language: "ts",
+    url: "https://example.com",
+    tags: ["react", "hooks"],
+  };
+
+  it("returns null without updating when the user doesn't own the item", async () => {
+    vi.mocked(db.item.findFirst).mockResolvedValue(null);
+
+    expect(await updateItem("user-1", "someone-elses-item", input)).toBeNull();
+    expect(db.item.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: "someone-elses-item", userId: "user-1" } }),
+    );
+    expect(db.item.update).not.toHaveBeenCalled();
+  });
+
+  it("writes only the fields the item's type can edit and replaces its tags", async () => {
+    vi.mocked(db.item.findFirst).mockResolvedValue({ contentType: "TEXT", type: { slug: "snippets" } } as never);
+    vi.mocked(db.item.update).mockResolvedValue(row as never);
+
+    const item = await updateItem("user-1", "item-1", input);
+
+    expect(db.item.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: "item-1", userId: "user-1" },
+        data: {
+          title: "useDebounce",
+          description: null,
+          content: "export const x = 1;",
+          language: "ts",
+          tags: {
+            set: [],
+            connectOrCreate: [
+              { where: { userId_name: { userId: "user-1", name: "react" } }, create: { name: "react", userId: "user-1" } },
+              { where: { userId_name: { userId: "user-1", name: "hooks" } }, create: { name: "hooks", userId: "user-1" } },
+            ],
+          },
+        },
+      }),
+    );
+    expect(item).toMatchObject({ id: "item-1", tags: ["hooks", "react"] });
+  });
+
+  it("only writes the URL for links", async () => {
+    vi.mocked(db.item.findFirst).mockResolvedValue({ contentType: "URL", type: { slug: "links" } } as never);
+    vi.mocked(db.item.update).mockResolvedValue(row as never);
+
+    await updateItem("user-1", "item-1", input);
+
+    const { data } = vi.mocked(db.item.update).mock.calls[0][0];
+    expect(data).toMatchObject({ url: "https://example.com" });
+    expect(data).not.toHaveProperty("content");
+    expect(data).not.toHaveProperty("language");
   });
 });

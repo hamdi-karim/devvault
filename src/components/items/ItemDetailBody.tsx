@@ -71,6 +71,40 @@ function DetailRow({ label, children }: DetailRowProps) {
   );
 }
 
+interface ItemMetaProps {
+  item: ItemDetail;
+}
+
+// Collections and the Created / Updated / Type box: read-only in both modes.
+export function ItemMeta({ item }: ItemMetaProps) {
+  return (
+    <>
+      {item.collections.length > 0 && (
+        <DetailSection label="Collections">
+          <div className="flex flex-wrap gap-1.5">
+            {item.collections.map((collection) => (
+              <Badge key={collection.id} variant="outline">
+                <Folder />
+                {collection.name}
+              </Badge>
+            ))}
+          </div>
+        </DetailSection>
+      )}
+
+      <DetailSection label="Details">
+        <dl className="space-y-2.5 rounded-xl border bg-card p-4 text-sm">
+          <DetailRow label="Created">{formatDate(new Date(item.createdAt))}</DetailRow>
+          <DetailRow label="Updated">{formatDate(new Date(item.updatedAt))}</DetailRow>
+          <DetailRow label="Type">
+            <span className="font-medium text-(--type-color)">{item.type.name}</span>
+          </DetailRow>
+        </dl>
+      </DetailSection>
+    </>
+  );
+}
+
 interface ItemDetailBodyProps {
   item: ItemDetail;
 }
@@ -104,28 +138,7 @@ export function ItemDetailBody({ item }: ItemDetailBodyProps) {
         </DetailSection>
       )}
 
-      {item.collections.length > 0 && (
-        <DetailSection label="Collections">
-          <div className="flex flex-wrap gap-1.5">
-            {item.collections.map((collection) => (
-              <Badge key={collection.id} variant="outline">
-                <Folder />
-                {collection.name}
-              </Badge>
-            ))}
-          </div>
-        </DetailSection>
-      )}
-
-      <DetailSection label="Details">
-        <dl className="space-y-2.5 rounded-xl border bg-card p-4 text-sm">
-          <DetailRow label="Created">{formatDate(new Date(item.createdAt))}</DetailRow>
-          <DetailRow label="Updated">{formatDate(new Date(item.updatedAt))}</DetailRow>
-          <DetailRow label="Type">
-            <span className="font-medium text-(--type-color)">{item.type.name}</span>
-          </DetailRow>
-        </dl>
-      </DetailSection>
+      <ItemMeta item={item} />
     </div>
   );
 }

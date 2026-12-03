@@ -1,0 +1,38 @@
+"use server";
+
+import { requireUserId } from "@/lib/auth/session";
+import { type ItemDetail, updateItem as updateItemInDb } from "@/lib/db/items";
+import { zodFieldErrors } from "@/lib/validations/form";
+import { type UpdateItemField, updateItemSchema } from "@/lib/validations/item";
+import type { ActionResult } from "@/types/action";
+
+const GENERIC_ERROR = "Something went wrong. Please try again.";
+const NOT_FOUND = "This item no longer exists.";
+
+// Saves the drawer's edit form. The user id always comes from the session, and
+// the query only updates items that user owns.
+export async function updateItem(
+  itemId: unknown,
+  input: unknown,
+): Promise<ActionResult<UpdateItemField, ItemDetail>> {
+  const userId = await requireUserId();
+
+  if (typeof itemId !== "string" || itemId.length === 0) {
+    return { success: false, data: null, error: NOT_FOUND };
+  }
+
+  const parsed = updateItemSchema.safeParse(input);
+  if (!parsed.success) {
+    const fieldErrors = zodFieldErrors<UpdateItemField>(parsed.error);
+    return { success: false, data: null, error: "Please fix the highlighted fields.", fieldErrors };
+  }
+
+  try {
+    const item = await updateItemInDb(userId, itemId, parsed.data);
+    if (!item) return { success: false, data: null, error: NOT_FOUND };
+    return { success: true, data: item, error: null };
+  } catch (error) {
+    console.error("Item update failed", error);
+    return { success: false, data: null, error: GENERIC_ERROR };
+  }
+}

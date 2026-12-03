@@ -1,18 +1,36 @@
-# Current Feature
+# Current Feature: Item Drawer Edit Mode
 
-<!-- Feature name and short description -->
+Clicking Edit in the item drawer switches it to an inline edit mode (same drawer), with Save/Cancel, Zod-validated `updateItem` server action and toasts.
 
 ## Feature Status
 
-<!-- Not started | In progress | Completed -->
+In Progress
 
 ## Goals
 
-<!-- Goals and Requirements -->
+- Edit button (pencil) in the drawer action bar switches the open drawer from view mode to edit mode inline
+- In edit mode the action bar is replaced by Save and Cancel; Cancel discards changes and returns to view mode
+- Save persists via a server action, returns to view mode, refreshes the drawer from the returned data (no second fetch) and calls `router.refresh()` so the card lists update
+- Toast on save success and on error
+- Editable for all types: Title (required text input), Description (optional textarea), Tags (comma-separated input converted to a tag array on save)
+- Type-specific fields: Content textarea for snippet/prompt/command/note; Language text input for snippet/command; URL text input for link
+- Display only in edit mode: item type, collections, Created/Updated dates
+- Zod schema for the update payload: `title` trimmed non-empty; `description`, `content`, `language` string or null (optional); `url` valid URL or null (optional); `tags` array of trimmed non-empty strings
+- `updateItem(itemId, data)` server action in `src/actions/items.ts`: Zod validation, session via `auth()`, ownership check, `{ success, data, error }` result with Zod errors returned so the client can show them
+- `updateItem` query in `src/lib/db/items.ts`: disconnect all existing tags, connect-or-create the new ones, return the updated `ItemDetail`
+- Client guard: Save disabled while the title is empty
+- Vitest tests for the action, the Zod schema and the query function
 
 ## Notes
 
-<!-- Any extra notes -->
+- Spec: `context/features/item-drawer-edit-spec.md`
+- Keep it simple: controlled inputs with local state, no form library
+- Content textarea is a plain textarea; a code editor comes later
+- Server-side Zod in the action is the source of truth; client checks are only UX guards
+- Item type and collections can't be changed here (collections will be managed separately)
+- Toasts need shadcn `Sonner` and the description/content fields need shadcn `Textarea`; neither is installed yet
+- Tags are per user (`@@unique([userId, name])`), so connect-or-create must be scoped to the item's owner
+- Other drawer actions (Favorite, Pin, Delete) stay disabled; this feature only enables Edit
 
 ## History
 

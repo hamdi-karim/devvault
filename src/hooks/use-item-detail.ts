@@ -60,5 +60,9 @@ export function useItemDetail(request: ItemSummary | null) {
       setResult(null);
       setAttempt((value) => value + 1);
     },
+    // Shows an item returned by a save without fetching it again.
+    replace: (item: ItemDetail) => {
+      if (request) setResult({ request, item, error: null });
+    },
   };
 }
