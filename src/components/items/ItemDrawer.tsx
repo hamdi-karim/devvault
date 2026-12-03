@@ -73,7 +73,11 @@ export function ItemDrawer({ item, open, onOpenChange }: ItemDrawerProps) {
           <ItemEditForm item={detail} onCancel={() => setEditing(false)} onSaved={handleSaved} />
         ) : (
           <>
-            <ItemDrawerActions item={detail} onEdit={() => setEditing(true)} />
+            <ItemDrawerActions
+              item={detail}
+              onEdit={() => setEditing(true)}
+              onDeleted={() => handleOpenChange(false)}
+            />
 
             <div className="min-h-0 flex-1 overflow-y-auto bg-background/40 p-5" aria-busy={isLoading}>
               {isLoading && <ItemDetailSkeleton />}

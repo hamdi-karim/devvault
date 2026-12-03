@@ -35,3 +35,6 @@ export const updateItemSchema = z.object({
 
 export type UpdateItemInput = z.output<typeof updateItemSchema>;
 export type UpdateItemField = keyof UpdateItemInput;
+
+// Item ids are cuids; this only rejects values that can't be an id at all.
+export const itemIdSchema = z.string().min(1).max(64);

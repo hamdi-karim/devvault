@@ -7,3 +7,8 @@ export interface ItemSummary {
   title: string;
   type: DashboardItemType;
 }
+
+// alreadyDeleted: the item was gone before this request (e.g. deleted in another tab).
+export interface DeleteItemResult {
+  alreadyDeleted: boolean;
+}

@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { db } from "@/lib/db";
-import { getItemDetail, updateItem } from "@/lib/db/items";
+import { deleteItem, getItemDetail, updateItem } from "@/lib/db/items";
 
-vi.mock("@/lib/db", () => ({ db: { item: { findFirst: vi.fn(), update: vi.fn() } } }));
+vi.mock("@/lib/db", () => ({ db: { item: { findFirst: vi.fn(), update: vi.fn(), deleteMany: vi.fn() } } }));
 
 const row = {
   id: "item-1",
@@ -121,5 +121,20 @@ describe("updateItem", () => {
     expect(data).toMatchObject({ url: "https://example.com" });
     expect(data).not.toHaveProperty("content");
     expect(data).not.toHaveProperty("language");
+  });
+});
+
+describe("deleteItem", () => {
+  it("only deletes the item among the user's own items", async () => {
+    vi.mocked(db.item.deleteMany).mockResolvedValue({ count: 1 });
+
+    await expect(deleteItem("user-1", "item-1")).resolves.toBe(true);
+    expect(db.item.deleteMany).toHaveBeenCalledWith({ where: { id: "item-1", userId: "user-1" } });
+  });
+
+  it("returns false when nothing was deleted", async () => {
+    vi.mocked(db.item.deleteMany).mockResolvedValue({ count: 0 });
+
+    await expect(deleteItem("user-1", "someone-elses-item")).resolves.toBe(false);
   });
 });
