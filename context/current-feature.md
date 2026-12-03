@@ -1,18 +1,23 @@
-# Current Feature
+# New Item Default Type
 
-<!-- Feature name and short description -->
+Pre-select the current page's item type when "New item" is opened from the top bar.
 
 ## Feature Status
 
-<!-- Not started | In progress | Completed -->
+In progress
 
 ## Goals
 
-<!-- Goals and Requirements -->
+- On `/items/<type>` for a creatable type (snippets, prompts, commands, notes, links), the "New item" dialog opens with that type selected
+- Everywhere else (dashboard, profile, `/items/files`, `/items/images`, unknown types) it defaults to Snippet
+- The dialog matches the current page on every open
+- Pure helper that maps a pathname to a creatable type, with unit tests
 
 ## Notes
 
-<!-- Any extra notes -->
+- `NewMenu` is a client component, so it reads the path with `usePathname()`
+- `CreateItemDialog` takes a `defaultType` prop; the form remounts on every open, so `useState(defaultType)` is enough
+- No "remember last used type" (not in scope)
 
 ## History
 

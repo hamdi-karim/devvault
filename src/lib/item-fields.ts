@@ -1,7 +1,11 @@
 // Which optional fields an item can edit, based on its type. Shared by the edit
 // form (which inputs to show) and the update query (which fields to write).
 
-import { type CreatableItemTypeSlug, SYSTEM_ITEM_TYPES } from "@/lib/constants/item-types";
+import {
+  CREATABLE_ITEM_TYPE_SLUGS,
+  type CreatableItemTypeSlug,
+  SYSTEM_ITEM_TYPES,
+} from "@/lib/constants/item-types";
 
 const LANGUAGE_TYPE_SLUGS = new Set(["snippets", "commands"]);
 
@@ -34,4 +38,14 @@ export function creatableContentType(slug: CreatableItemTypeSlug): "TEXT" | "URL
 // writes) for a creatable type.
 export function creatableItemFields(slug: CreatableItemTypeSlug): EditableItemFields {
   return editableItemFields({ contentType: creatableContentType(slug), type: { slug } });
+}
+
+const DEFAULT_CREATABLE_TYPE: CreatableItemTypeSlug = "snippets";
+
+// Type the "New item" dialog starts on: the page's type on /items/<type> when
+// it can be created there, otherwise the default.
+export function defaultCreatableType(pathname: string | null): CreatableItemTypeSlug {
+  const slug = pathname?.match(/^\/items\/([^/]+)\/?$/)?.[1];
+  const creatable = CREATABLE_ITEM_TYPE_SLUGS.find((type) => type === slug);
+  return creatable ?? DEFAULT_CREATABLE_TYPE;
 }

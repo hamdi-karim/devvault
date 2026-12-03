@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDown, FilePlus, FolderPlus, Plus } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 
 import { CreateItemDialog } from "@/components/items/CreateItemDialog";
@@ -11,9 +12,11 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { defaultCreatableType } from "@/lib/item-fields";
 
 export function NewMenu() {
   const [createItemOpen, setCreateItemOpen] = useState(false);
+  const pathname = usePathname();
 
   return (
     <>
@@ -42,7 +45,11 @@ export function NewMenu() {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <CreateItemDialog open={createItemOpen} onOpenChange={setCreateItemOpen} />
+      <CreateItemDialog
+        open={createItemOpen}
+        onOpenChange={setCreateItemOpen}
+        defaultType={defaultCreatableType(pathname)}
+      />
     </>
   );
 }

@@ -33,11 +33,12 @@ const EMPTY_VALUES = { title: "", description: "", content: "", language: "", ur
 interface CreateItemDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  defaultType: CreatableItemTypeSlug;
 }
 
 // "New item" modal from the top bar. The popup unmounts when closed, so every
-// open starts with an empty form.
-export function CreateItemDialog({ open, onOpenChange }: CreateItemDialogProps) {
+// open starts with an empty form on the given type.
+export function CreateItemDialog({ open, onOpenChange, defaultType }: CreateItemDialogProps) {
   const [pending, setPending] = useState(false);
   const titleRef = useRef<HTMLInputElement>(null);
 
@@ -56,6 +57,7 @@ export function CreateItemDialog({ open, onOpenChange }: CreateItemDialogProps) 
         </DialogHeader>
         <CreateItemForm
           titleRef={titleRef}
+          defaultType={defaultType}
           pending={pending}
           onPendingChange={setPending}
           onCreated={() => onOpenChange(false)}
@@ -68,15 +70,16 @@ export function CreateItemDialog({ open, onOpenChange }: CreateItemDialogProps) 
 
 interface CreateItemFormProps {
   titleRef: React.RefObject<HTMLInputElement | null>;
+  defaultType: CreatableItemTypeSlug;
   pending: boolean;
   onPendingChange: (pending: boolean) => void;
   onCreated: () => void;
   onCancel: () => void;
 }
 
-function CreateItemForm({ titleRef, pending, onPendingChange, onCreated, onCancel }: CreateItemFormProps) {
+function CreateItemForm({ titleRef, defaultType, pending, onPendingChange, onCreated, onCancel }: CreateItemFormProps) {
   const router = useRouter();
-  const [type, setType] = useState<CreatableItemTypeSlug>("snippets");
+  const [type, setType] = useState(defaultType);
   const [values, setValues] = useState(EMPTY_VALUES);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors<CreateItemField>>({});
   const fields = creatableItemFields(type);
