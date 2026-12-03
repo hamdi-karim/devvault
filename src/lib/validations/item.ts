@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { CREATABLE_ITEM_TYPE_SLUGS } from "@/lib/constants/item-types";
+
 // Trimmed text where an empty value is stored as null.
 function optionalText(max: number, message: string) {
   return z
@@ -35,6 +37,18 @@ export const updateItemSchema = z.object({
 
 export type UpdateItemInput = z.output<typeof updateItemSchema>;
 export type UpdateItemField = keyof UpdateItemInput;
+
+// The "New item" dialog: the same fields as editing, plus the type. A link
+// needs its URL; other types may leave it empty.
+export const createItemSchema = updateItemSchema
+  .extend({ type: z.enum(CREATABLE_ITEM_TYPE_SLUGS, { message: "Choose an item type" }) })
+  .refine((input) => input.type !== "links" || input.url !== null, {
+    path: ["url"],
+    message: "URL is required",
+  });
+
+export type CreateItemInput = z.output<typeof createItemSchema>;
+export type CreateItemField = keyof CreateItemInput;
 
 // Item ids are cuids; this only rejects values that can't be an id at all.
 export const itemIdSchema = z.string().min(1).max(64);

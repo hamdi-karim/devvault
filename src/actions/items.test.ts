@@ -1,17 +1,74 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { deleteItem, updateItem } from "@/actions/items";
-import { deleteItem as deleteItemInDb, type ItemDetail, updateItem as updateItemInDb } from "@/lib/db/items";
+import { createItem, deleteItem, updateItem } from "@/actions/items";
+import {
+  createItem as createItemInDb,
+  deleteItem as deleteItemInDb,
+  type ItemDetail,
+  updateItem as updateItemInDb,
+} from "@/lib/db/items";
 import { requireUserId } from "@/lib/auth/session";
 
 vi.mock("@/lib/auth/session", () => ({ requireUserId: vi.fn(async () => "user-1") }));
-vi.mock("@/lib/db/items", () => ({ updateItem: vi.fn(), deleteItem: vi.fn() }));
+vi.mock("@/lib/db/items", () => ({ createItem: vi.fn(), updateItem: vi.fn(), deleteItem: vi.fn() }));
 
 const detail = { id: "item-1", title: "useDebounce" } as ItemDetail;
 
 beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   vi.mocked(requireUserId).mockResolvedValue("user-1");
+});
+
+describe("createItem", () => {
+  it("creates the parsed input for the session user and returns the item", async () => {
+    vi.mocked(createItemInDb).mockResolvedValue(detail);
+
+    const result = await createItem({ type: "snippets", title: " useDebounce ", content: "x", tags: ["react", "react"] });
+
+    expect(result).toEqual({ success: true, data: detail, error: null });
+    expect(createItemInDb).toHaveBeenCalledWith("user-1", {
+      type: "snippets",
+      title: "useDebounce",
+      description: null,
+      content: "x",
+      language: null,
+      url: null,
+      tags: ["react"],
+    });
+  });
+
+  it("returns field errors without touching the database", async () => {
+    const result = await createItem({ type: "links", title: "" });
+
+    expect(result.success).toBe(false);
+    expect(result.fieldErrors).toEqual({ title: "Title is required", url: "URL is required" });
+    expect(createItemInDb).not.toHaveBeenCalled();
+  });
+
+  it("rejects types that can't be created", async () => {
+    const result = await createItem({ type: "files", title: "report.pdf" });
+
+    expect(result.fieldErrors).toEqual({ type: "Choose an item type" });
+    expect(createItemInDb).not.toHaveBeenCalled();
+  });
+
+  it("stops when there is no session", async () => {
+    vi.mocked(requireUserId).mockRejectedValue(new Error("NEXT_REDIRECT"));
+
+    await expect(createItem({ type: "notes", title: "x" })).rejects.toThrow("NEXT_REDIRECT");
+    expect(createItemInDb).not.toHaveBeenCalled();
+  });
+
+  it("returns a generic error when the type is missing or the create throws", async () => {
+    const generic = { success: false, data: null, error: "Something went wrong. Please try again." };
+
+    vi.mocked(createItemInDb).mockResolvedValue(null);
+    expect(await createItem({ type: "notes", title: "x" })).toEqual(generic);
+    expect(console.error).toHaveBeenCalledWith('Item create failed: system type "notes" not found');
+
+    vi.mocked(createItemInDb).mockRejectedValue(new Error("db down"));
+    expect(await createItem({ type: "notes", title: "x" })).toEqual(generic);
+  });
 });
 
 describe("updateItem", () => {

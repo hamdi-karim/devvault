@@ -1,9 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { db } from "@/lib/db";
-import { deleteItem, getItemDetail, updateItem } from "@/lib/db/items";
+import { createItem, deleteItem, getItemDetail, updateItem } from "@/lib/db/items";
 
-vi.mock("@/lib/db", () => ({ db: { item: { findFirst: vi.fn(), update: vi.fn(), deleteMany: vi.fn() } } }));
+vi.mock("@/lib/db", () => ({
+  db: {
+    item: { findFirst: vi.fn(), create: vi.fn(), update: vi.fn(), deleteMany: vi.fn() },
+    itemType: { findFirst: vi.fn() },
+  },
+}));
 
 const row = {
   id: "item-1",
@@ -61,6 +66,78 @@ describe("getItemDetail", () => {
         { id: "col-2", name: "React Patterns" },
       ],
     });
+  });
+});
+
+describe("createItem", () => {
+  const input = {
+    type: "snippets" as const,
+    title: "useDebounce",
+    description: "Debounce a value",
+    content: "export const x = 1;",
+    language: "ts",
+    url: "https://example.com",
+    tags: ["react", "hooks"],
+  };
+
+  it("returns null without creating when the system type is missing", async () => {
+    vi.mocked(db.itemType.findFirst).mockResolvedValue(null);
+
+    expect(await createItem("user-1", input)).toBeNull();
+    expect(db.itemType.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { slug: "snippets", isSystem: true } }),
+    );
+    expect(db.item.create).not.toHaveBeenCalled();
+  });
+
+  it("creates the item for the user with only its type's fields and links its tags", async () => {
+    vi.mocked(db.itemType.findFirst).mockResolvedValue({ id: "type-snippets", slug: "snippets" } as never);
+    vi.mocked(db.item.create).mockResolvedValue(row as never);
+
+    const item = await createItem("user-1", input);
+
+    expect(db.item.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: {
+          userId: "user-1",
+          typeId: "type-snippets",
+          contentType: "TEXT",
+          title: "useDebounce",
+          description: "Debounce a value",
+          content: "export const x = 1;",
+          language: "ts",
+          url: null,
+          lastUsedAt: expect.any(Date),
+          tags: {
+            connectOrCreate: [
+              { where: { userId_name: { userId: "user-1", name: "react" } }, create: { name: "react", userId: "user-1" } },
+              { where: { userId_name: { userId: "user-1", name: "hooks" } }, create: { name: "hooks", userId: "user-1" } },
+            ],
+          },
+        },
+      }),
+    );
+    expect(item).toMatchObject({ id: "item-1", tags: ["hooks", "react"], createdAt: "2026-08-21T10:00:00.000Z" });
+  });
+
+  it("drops the language for prompts and notes", async () => {
+    vi.mocked(db.itemType.findFirst).mockResolvedValue({ id: "type-notes", slug: "notes" } as never);
+    vi.mocked(db.item.create).mockResolvedValue(row as never);
+
+    await createItem("user-1", { ...input, type: "notes" });
+
+    const { data } = vi.mocked(db.item.create).mock.calls[0][0];
+    expect(data).toMatchObject({ contentType: "TEXT", content: "export const x = 1;", language: null, url: null });
+  });
+
+  it("stores links as URL items without content", async () => {
+    vi.mocked(db.itemType.findFirst).mockResolvedValue({ id: "type-links", slug: "links" } as never);
+    vi.mocked(db.item.create).mockResolvedValue(row as never);
+
+    await createItem("user-1", { ...input, type: "links" });
+
+    const { data } = vi.mocked(db.item.create).mock.calls[0][0];
+    expect(data).toMatchObject({ contentType: "URL", content: null, language: null, url: "https://example.com" });
   });
 });
 

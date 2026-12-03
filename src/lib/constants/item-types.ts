@@ -7,3 +7,9 @@ export const SYSTEM_ITEM_TYPES = [
   { slug: "files",    name: "File",    icon: "File",       color: "#6b7280", contentType: "FILE", proOnly: true  },
   { slug: "images",   name: "Image",   icon: "Image",      color: "#ec4899", contentType: "FILE", proOnly: true  },
 ] as const;
+
+// Types a user can create from the "New item" dialog. Files and images need
+// uploads, which don't exist yet.
+export const CREATABLE_ITEM_TYPE_SLUGS = ["snippets", "prompts", "commands", "notes", "links"] as const;
+
+export type CreatableItemTypeSlug = (typeof CREATABLE_ITEM_TYPE_SLUGS)[number];

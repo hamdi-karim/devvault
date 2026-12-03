@@ -1,18 +1,32 @@
-# Current Feature
+# Current Feature: Item Create
 
-<!-- Feature name and short description -->
+Add new items via a modal dialog opened from the "New item" option of the top bar's New button.
 
 ## Feature Status
 
-<!-- Not started | In progress | Completed -->
+In Progress
 
 ## Goals
 
-<!-- Goals and Requirements -->
+- "New item" in the top bar `NewMenu` opens a shadcn `Dialog` to create an item
+- Type selector limited to snippet, prompt, command, note and link (no file/image)
+- Fields shown based on the selected type:
+  - All types: title (required), description, tags
+  - Snippet / command: content, language
+  - Prompt / note: content
+  - Link: URL (required)
+- `createItem` Server Action (`src/actions/items.ts`) with Zod validation, user id from the session, `{ success, data, error }` result with field errors
+- `createItem` query in `src/lib/db/items.ts`, scoped to the user and to the allowed fields for the type
+- On success: toast, close the dialog and `router.refresh()` so cards, stats and sidebar counts update
+- Vitest tests for the new action, schema and query
 
 ## Notes
 
-<!-- Any extra notes -->
+- Spec: `context/features/item-create-spec.md`
+- Reuse from edit mode where possible: `editableItemFields` (`src/lib/item-fields.ts`), `updateItemSchema` patterns (`src/lib/validations/item.ts`), `parseTags` / `formatTags` (`src/lib/tags.ts`), `connectOrCreate` tag handling, `ActionResult` (`src/types/action.ts`), Sonner toasts
+- Unlike edit mode, a link's URL is required on create
+- `NewMenu` (`src/components/layout/NewMenu.tsx`) is a client component in the server `TopBar`; the item drawer provider only wraps page content, so the dialog should be owned by `NewMenu` (or a provider that covers the top bar)
+- "New collection" stays a placeholder
 
 ## History
 
