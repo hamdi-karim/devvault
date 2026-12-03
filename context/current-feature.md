@@ -1,18 +1,32 @@
-# Current Feature
+# Current Feature: Item Drawer
 
-<!-- Feature name and short description -->
+Right-side slide-in drawer that opens when clicking an item card. It is the item detail view; there is no separate item page.
 
 ## Feature Status
 
-<!-- Not started | In progress | Completed -->
+In Progress
 
 ## Goals
 
-<!-- Goals and Requirements -->
+- Use the shadcn `Sheet` component, opening from the right
+- Clicking an `ItemCard` opens the drawer with that item's full data, on both `/dashboard` and `/items/[type]`
+- A client wrapper component manages drawer state, since the pages stay server components
+- Feels snappy: fetch on click, no page navigation
+- Action bar: Favorite (star, yellow when active), Pin, Copy, Edit (pencil) and Delete (trash, right-aligned)
+- Display only for now: show the item's details (description, content, tags, collections, language, created/updated dates, type); no code editor or type-specific extras yet
+- Card data (title, description, tags, etc.) is still fetched by the server components as before
+- Full item detail (content, collections, language, etc.) is fetched on click from a new `GET /api/items/[id]` route
+- The query function lives in `src/lib/db/items.ts`; the API route calls it with an auth check, scoped to the signed-in user's items
+- The drawer shows a skeleton/loading state while fetching
 
 ## Notes
 
-<!-- Any extra notes -->
+- Spec: `context/features/item-drawer-spec.md`
+- Visual reference: `context/screenshots/dashboard-ui-drawer.png` (type label with colored dot, title, Description / Content / Tags / Collections / Details sections, details box with Created / Updated / Type). The screenshot puts the star and close buttons in the header and Copy at the bottom; the spec's action bar (Favorite, Pin, Copy, Edit, Delete right-aligned) takes precedence. The "AI actions" Pro card in the screenshot is out of scope.
+- Actions are not wired to mutations in this feature unless the spec says otherwise (item CRUD comes in Phase 2); Copy can copy the content to the clipboard on the client.
+- Another user's item id (or an unknown id) should return 404 from the API route, not 403, so ids aren't revealed.
+- The Sheet must be added via the shadcn CLI (`base-nova` style, Base UI); the Skeleton component may also be needed.
+- Tests: the new query function / API logic worth unit testing goes in Vitest per `context/coding-standards.md`.
 
 ## History
 

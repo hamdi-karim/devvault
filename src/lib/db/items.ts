@@ -145,3 +145,67 @@ export async function getItemStats(userId: string): Promise<ItemStats> {
 
   return { items, favoriteItems };
 }
+
+export interface ItemDetail {
+  id: string;
+  title: string;
+  description: string | null;
+  contentType: "TEXT" | "URL" | "FILE";
+  content: string | null;
+  language: string | null;
+  url: string | null;
+  fileName: string | null;
+  isFavorite: boolean;
+  isPinned: boolean;
+  createdAt: string;
+  updatedAt: string;
+  type: DashboardItemType;
+  tags: string[];
+  collections: { id: string; name: string }[];
+}
+
+const itemDetailSelect = {
+  id: true,
+  title: true,
+  description: true,
+  contentType: true,
+  content: true,
+  language: true,
+  url: true,
+  fileName: true,
+  isFavorite: true,
+  isPinned: true,
+  createdAt: true,
+  updatedAt: true,
+  type: { select: { slug: true, name: true, icon: true, color: true } },
+  tags: { select: { name: true }, orderBy: { name: "asc" } },
+  collections: {
+    select: { collection: { select: { id: true, name: true } } },
+    orderBy: { collection: { name: "asc" } },
+  },
+} satisfies Prisma.ItemSelect;
+
+type SelectedItemDetail = Prisma.ItemGetPayload<{ select: typeof itemDetailSelect }>;
+
+function toItemDetail({
+  createdAt,
+  updatedAt,
+  tags,
+  collections,
+  ...item
+}: SelectedItemDetail): ItemDetail {
+  return {
+    ...item,
+    createdAt: createdAt.toISOString(),
+    updatedAt: updatedAt.toISOString(),
+    tags: tags.map((tag) => tag.name),
+    collections: collections.map(({ collection }) => collection),
+  };
+}
+
+// One of the user's items with everything the item drawer shows.
+// Returns null when the item doesn't exist or belongs to someone else.
+export async function getItemDetail(userId: string, id: string): Promise<ItemDetail | null> {
+  const item = await db.item.findFirst({ where: { id, userId }, select: itemDetailSelect });
+  return item ? toItemDetail(item) : null;
+}

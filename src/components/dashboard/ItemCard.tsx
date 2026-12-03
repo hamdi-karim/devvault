@@ -1,5 +1,6 @@
 import { File, Pin, Star } from "lucide-react";
 
+import { OpenItemButton } from "@/components/items/OpenItemButton";
 import { Badge } from "@/components/ui/badge";
 import type { DashboardItem } from "@/lib/db/items";
 import { formatRelativeTime } from "@/lib/format";
@@ -37,7 +38,7 @@ export function ItemCard({ item }: ItemCardProps) {
   return (
     <article
       style={typeColorVar(type.color)}
-      className="flex flex-col gap-2 rounded-xl border border-l-3 border-l-(--type-color) bg-card p-5 transition-colors hover:bg-muted/40"
+      className="relative flex flex-col gap-2 rounded-xl border border-l-3 border-l-(--type-color) bg-card p-5 transition-colors hover:bg-muted/40"
     >
       <div className="flex items-center justify-between gap-2 text-xs">
         <span className="flex items-center gap-1.5 font-medium text-(--type-color)">
@@ -61,6 +62,7 @@ export function ItemCard({ item }: ItemCardProps) {
           ))}
         </div>
       )}
+      <OpenItemButton item={{ id: item.id, title: item.title, type }} />
     </article>
   );
 }
