@@ -1,32 +1,18 @@
-# Current Feature: Item Drawer
+# Current Feature
 
-Right-side slide-in drawer that opens when clicking an item card. It is the item detail view; there is no separate item page.
+<!-- Feature name and short description -->
 
 ## Feature Status
 
-In Progress
+<!-- Not started | In progress | Completed -->
 
 ## Goals
 
-- Use the shadcn `Sheet` component, opening from the right
-- Clicking an `ItemCard` opens the drawer with that item's full data, on both `/dashboard` and `/items/[type]`
-- A client wrapper component manages drawer state, since the pages stay server components
-- Feels snappy: fetch on click, no page navigation
-- Action bar: Favorite (star, yellow when active), Pin, Copy, Edit (pencil) and Delete (trash, right-aligned)
-- Display only for now: show the item's details (description, content, tags, collections, language, created/updated dates, type); no code editor or type-specific extras yet
-- Card data (title, description, tags, etc.) is still fetched by the server components as before
-- Full item detail (content, collections, language, etc.) is fetched on click from a new `GET /api/items/[id]` route
-- The query function lives in `src/lib/db/items.ts`; the API route calls it with an auth check, scoped to the signed-in user's items
-- The drawer shows a skeleton/loading state while fetching
+<!-- Goals and Requirements -->
 
 ## Notes
 
-- Spec: `context/features/item-drawer-spec.md`
-- Visual reference: `context/screenshots/dashboard-ui-drawer.png` (type label with colored dot, title, Description / Content / Tags / Collections / Details sections, details box with Created / Updated / Type). The screenshot puts the star and close buttons in the header and Copy at the bottom; the spec's action bar (Favorite, Pin, Copy, Edit, Delete right-aligned) takes precedence. The "AI actions" Pro card in the screenshot is out of scope.
-- Actions are not wired to mutations in this feature unless the spec says otherwise (item CRUD comes in Phase 2); Copy can copy the content to the clipboard on the client.
-- Another user's item id (or an unknown id) should return 404 from the API route, not 403, so ids aren't revealed.
-- The Sheet must be added via the shadcn CLI (`base-nova` style, Base UI); the Skeleton component may also be needed.
-- Tests: the new query function / API logic worth unit testing goes in Vitest per `context/coding-standards.md`.
+<!-- Any extra notes -->
 
 ## History
 
@@ -55,3 +41,4 @@ In Progress
 - **Items List View** (Completed): New `/items/[type]` page in the `(app)` route group lists the signed-in user's items of one type (the sidebar type links now work), most recently used first, in a responsive grid of `ItemCard`s (two columns from `md`, left border in the type color). `getItemsByType` (`src/lib/db/items.ts`) loads the type by slug (system types or the user's own) with the user's items in one query, reusing the dashboard item select/mapping; unknown slugs 404 via `notFound()`. The header shows the type icon in its color and the item count; empty types show a "No <type>s yet." message; the page title comes from `SYSTEM_ITEM_TYPES`. `ItemGrid` moved from the dashboard page to `src/components/items/ItemGrid.tsx` and is shared by both pages; `src/proxy.ts` now also protects `/items/*`. Verified with Playwright on `npm run dev` with the demo user: signed-out redirect and callback, snippets count matching the sidebar, empty notes, 404 for an unknown type, 390px mobile layout. Follow-ups: prefer the user's own type (or reserve system slugs) when custom types arrive; no pagination yet, and cards load full item content; `ItemCard` could move from `components/dashboard/` to `components/items/`.
 - **Vitest Setup** (Completed): Vitest 5 (with `vite` 8 as an explicit dev dependency, since Vitest 5 makes it a peer) for unit testing server actions and utilities only, no components. `vitest.config.mts` (`.mts` because Vite warns a `.ts` ESM config loads as CommonJS here) runs in the Node environment, resolves `@/*` via Vite's native `resolve.tsconfigPaths`, only includes `src/actions/**/*.test.ts` and `src/lib/**/*.test.ts`, and resets state between tests with `mockReset` (required: in Vitest 5 `restoreMocks` only restores `vi.spyOn` spies), `restoreMocks` and `unstubEnvs`. New `npm test` (`vitest run`) and `npm run test:watch` scripts; `@types/node` bumped to `^24` to satisfy Vitest's peer range and match Node 24. Starter co-located tests (38): `src/lib/format.test.ts`, `src/lib/auth/callback-url.test.ts` (open redirect cases), `src/lib/validations/auth.test.ts`, and `src/actions/account.test.ts`, which mocks `@/auth`, session, `changePassword`, `deleteUser` and rate limiting with `vi.mock` as the pattern for future actions. Docs: the workflow Test step in `context/ai-interaction.md` now requires Vitest tests and `npm test` before commit; new Testing section in `context/coding-standards.md`; test commands in `CLAUDE.md`; Vitest in the `context/project-overview.md` stack and structure; `test` action added to the feature skill.
 - **Three-Column Item Grid** (Completed): `ItemGrid` (`src/components/items/ItemGrid.tsx`) now shows item cards in 3 columns from `xl` (1280px), 2 from `md` and 1 on mobile, on both `/items/[type]` and the dashboard Pinned / Recent sections. `xl` rather than `lg` because with the expanded sidebar `lg` gives ~224px cards at 1024px. Also fixed a pre-existing mobile overflow: below `md` the grid had no column template, so the implicit column grew to the min-content width of single-line code previews (~8,600px) and cards were clipped; `grid-cols-1` (`minmax(0, 1fr)`) fixes it. Verified with Playwright on `npm run dev` (demo user) on `/items/snippets`, `/items/links` and `/dashboard` at 390–1920px with the sidebar expanded and collapsed: no card overflow, cards 315px at 1280px (expanded) and capped at 373px by `max-w-6xl`.
+- **Item Drawer** (Completed): Clicking an item card on `/dashboard` or `/items/[type]` opens a right-side shadcn `Sheet` (full width on mobile, `sm:max-w-lg`) as the item detail view, with no page navigation. `ItemDrawerProvider` (`src/components/items/`) in the `(app)` layout owns one drawer; each server-rendered `ItemCard` gets a client `OpenItemButton` stretched over it, so cards, `ItemGrid` and the pages stay server components. Full detail is fetched on click by `useItemDetail` (`src/hooks/use-item-detail.ts`; aborts superseded requests, refetches on every open, retry on error, 401 shown as "Your session expired") from the new `GET /api/items/[id]` (`src/app/api/items/[id]/route.ts`), which checks the session and calls `getItemDetail(userId, id)` in `src/lib/db/items.ts`; unknown ids and other users' items both return 404. The header renders immediately from the card's summary (`ItemSummary` in `src/types/item.ts`): a small round type icon beside the title, with type and language chips underneath, on a faint type-color tint; a skeleton shows while loading. Body (`ItemDetailBody`): description, content (monospace when a language is set, type-colored left edge) or URL, tags, collections and a Created / Updated / Type details box. Action bar (`ItemDrawerActions`): Favorite (yellow when active), Pin, Copy (clipboard, "Copied" feedback), Edit and Delete (right-aligned); only Copy works, the rest are disabled ("Coming soon") until item CRUD. URLs become links only for http(s) via `isHttpUrl` (`src/lib/url.ts`). The "AI actions" card from the screenshot is out of scope. Tests: `src/lib/url.test.ts`, `src/lib/db/items.test.ts` (user scoping, null result, mapping; Prisma mocked). Verified with Playwright on `npm run dev` (demo user): both pages, link and snippet items, skeleton, copy, Escape, 404 for an unknown id, 401 signed out, the session-expired message, 390px width. Follow-ups: opening/copying doesn't update `lastUsedAt` yet; the provider wraps only page content, so the top bar's "New item" can't open the drawer yet; no favorited demo items to check the active star.
