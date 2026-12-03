@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { updateItemSchema } from "@/lib/validations/item";
+import { createItemSchema, updateItemSchema } from "@/lib/validations/item";
 
 function parse(input: Record<string, unknown>) {
   return updateItemSchema.safeParse({ title: "useDebounce", ...input });
@@ -48,5 +48,45 @@ describe("updateItemSchema", () => {
 
   it("rejects blank tags", () => {
     expect(parse({ tags: ["react", "  "] }).success).toBe(false);
+  });
+});
+
+describe("createItemSchema", () => {
+  function parseCreate(input: Record<string, unknown>) {
+    return createItemSchema.safeParse({ type: "snippets", title: "useDebounce", ...input });
+  }
+
+  it("accepts the creatable types", () => {
+    for (const type of ["snippets", "prompts", "commands", "notes"]) {
+      expect(parseCreate({ type }).success).toBe(true);
+    }
+    expect(parseCreate({ type: "links", url: "https://react.dev" }).success).toBe(true);
+  });
+
+  it("rejects file, image and unknown types", () => {
+    for (const type of ["files", "images", "widgets", undefined]) {
+      const result = parseCreate({ type });
+      expect(result.success).toBe(false);
+      expect(result.error?.issues[0]?.path).toEqual(["type"]);
+    }
+  });
+
+  it("requires a URL for links", () => {
+    const result = parseCreate({ type: "links", url: "  " });
+
+    expect(result.success).toBe(false);
+    expect(result.error?.issues).toEqual([expect.objectContaining({ path: ["url"], message: "URL is required" })]);
+  });
+
+  it("reports a missing title and a missing link URL together", () => {
+    const result = parseCreate({ type: "links", title: "" });
+
+    expect(result.error?.issues.map((issue) => issue.path[0])).toEqual(["title", "url"]);
+  });
+
+  it("doesn't require a URL for other types", () => {
+    const result = parseCreate({ type: "notes" });
+
+    expect(result.success && result.data.url).toBeNull();
   });
 });

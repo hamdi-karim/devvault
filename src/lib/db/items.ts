@@ -1,8 +1,8 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { SYSTEM_ITEM_TYPES } from "@/lib/constants/item-types";
 import { db } from "@/lib/db";
-import { editableItemFields } from "@/lib/item-fields";
-import type { UpdateItemInput } from "@/lib/validations/item";
+import { creatableContentType, creatableItemFields, editableItemFields } from "@/lib/item-fields";
+import type { CreateItemInput, UpdateItemInput } from "@/lib/validations/item";
 
 export interface DashboardItemType {
   slug: string;
@@ -212,6 +212,46 @@ export async function getItemDetail(userId: string, id: string): Promise<ItemDet
   return item ? toItemDetail(item) : null;
 }
 
+// Tag relation input that links the given tag names to an item, creating the
+// user's missing tags.
+function connectUserTags(userId: string, names: string[]) {
+  return names.map((name) => ({
+    where: { userId_name: { userId, name } },
+    create: { name, userId },
+  }));
+}
+
+// Creates an item of a system type for the user and returns its detail. Only
+// writes the fields its type allows. Returns null when the type doesn't exist
+// (e.g. the system types haven't been seeded).
+export async function createItem(userId: string, input: CreateItemInput): Promise<ItemDetail | null> {
+  const type = await db.itemType.findFirst({
+    where: { slug: input.type, isSystem: true },
+    select: { id: true },
+  });
+  if (!type) return null;
+
+  const fields = creatableItemFields(input.type);
+  const item = await db.item.create({
+    data: {
+      userId,
+      typeId: type.id,
+      contentType: creatableContentType(input.type),
+      title: input.title,
+      description: input.description,
+      content: fields.content ? input.content : null,
+      language: fields.language ? input.language : null,
+      url: fields.url ? input.url : null,
+      // Creating counts as using, so the new item leads "Recent items".
+      lastUsedAt: new Date(),
+      tags: { connectOrCreate: connectUserTags(userId, input.tags) },
+    },
+    select: itemDetailSelect,
+  });
+
+  return toItemDetail(item);
+}
+
 // Updates one of the user's items and returns its new detail. Only writes the
 // fields its type can edit, and replaces its tags with the given names (creating
 // the user's missing tags). Returns null when the item doesn't exist or belongs
@@ -236,13 +276,7 @@ export async function updateItem(
       ...(fields.content && { content: input.content }),
       ...(fields.language && { language: input.language }),
       ...(fields.url && { url: input.url }),
-      tags: {
-        set: [],
-        connectOrCreate: input.tags.map((name) => ({
-          where: { userId_name: { userId, name } },
-          create: { name, userId },
-        })),
-      },
+      tags: { set: [], connectOrCreate: connectUserTags(userId, input.tags) },
     },
     select: itemDetailSelect,
   });

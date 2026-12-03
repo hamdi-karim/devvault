@@ -8,9 +8,8 @@ import { toast } from "sonner";
 import { updateItem } from "@/actions/items";
 import { FormField } from "@/components/auth/FormField";
 import { ItemMeta } from "@/components/items/ItemDetailBody";
+import { TextareaField } from "@/components/items/TextareaField";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import type { ItemDetail } from "@/lib/db/items";
 import { editableItemFields } from "@/lib/item-fields";
 import { formatTags, parseTags } from "@/lib/tags";
@@ -20,35 +19,6 @@ import { type UpdateItemField, updateItemSchema } from "@/lib/validations/item";
 const FORM_ID = "item-edit-form";
 const GENERIC_ERROR = "Couldn't save this item. Please try again.";
 const INVALID_FIELDS = "Please fix the highlighted fields.";
-
-interface TextareaFieldProps extends Omit<React.ComponentProps<"textarea">, "id" | "name"> {
-  name: string;
-  label: string;
-  error?: string;
-}
-
-// Textarea counterpart of FormField: label, inline error, aria wiring.
-function TextareaField({ name, label, error, ...props }: TextareaFieldProps) {
-  const errorId = `${name}-error`;
-
-  return (
-    <div className="grid gap-2">
-      <Label htmlFor={name}>{label}</Label>
-      <Textarea
-        id={name}
-        name={name}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? errorId : undefined}
-        {...props}
-      />
-      {error && (
-        <p id={errorId} className="text-xs text-destructive">
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
 
 interface ItemEditFormProps {
   item: ItemDetail;
