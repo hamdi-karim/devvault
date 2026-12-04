@@ -7,11 +7,12 @@ import { toast } from "sonner";
 
 import { updateItem } from "@/actions/items";
 import { FormField } from "@/components/auth/FormField";
+import { CodeEditorField } from "@/components/items/CodeEditorField";
 import { ItemMeta } from "@/components/items/ItemDetailBody";
 import { TextareaField } from "@/components/items/TextareaField";
 import { Button } from "@/components/ui/button";
 import type { ItemDetail } from "@/lib/db/items";
-import { editableItemFields } from "@/lib/item-fields";
+import { editableItemFields, fallbackLanguageForType } from "@/lib/item-fields";
 import { formatTags, parseTags } from "@/lib/tags";
 import { type FieldErrors, zodFieldErrors } from "@/lib/validations/form";
 import { type UpdateItemField, updateItemSchema } from "@/lib/validations/item";
@@ -116,7 +117,18 @@ export function ItemEditForm({ item, onCancel, onSaved }: ItemEditFormProps) {
             error={fieldErrors.description}
             rows={2}
           />
-          {fields.content && (
+          {fields.content && fields.language && (
+            <CodeEditorField
+              name="content"
+              label="Content"
+              value={values.content}
+              onChange={(content) => setValues((current) => ({ ...current, content }))}
+              language={values.language}
+              fallbackLanguage={fallbackLanguageForType(item.type.slug)}
+              error={fieldErrors.content}
+            />
+          )}
+          {fields.content && !fields.language && (
             <TextareaField
               name="content"
               label="Content"
@@ -125,7 +137,7 @@ export function ItemEditForm({ item, onCancel, onSaved }: ItemEditFormProps) {
               error={fieldErrors.content}
               rows={8}
               spellCheck={false}
-              className={`max-h-96 text-[13px] ${fields.language ? "font-mono" : ""}`}
+              className="max-h-96 text-[13px]"
             />
           )}
           {fields.language && (

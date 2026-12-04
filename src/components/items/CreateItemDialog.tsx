@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import { createItem } from "@/actions/items";
 import { FormField } from "@/components/auth/FormField";
+import { CodeEditorField } from "@/components/items/CodeEditorField";
 import { ItemTypePicker } from "@/components/items/ItemTypePicker";
 import { TextareaField } from "@/components/items/TextareaField";
 import { Button } from "@/components/ui/button";
@@ -19,7 +20,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { CreatableItemTypeSlug } from "@/lib/constants/item-types";
-import { creatableItemFields } from "@/lib/item-fields";
+import { creatableItemFields, fallbackLanguageForType } from "@/lib/item-fields";
 import { parseTags } from "@/lib/tags";
 import { type FieldErrors, zodFieldErrors } from "@/lib/validations/form";
 import { type CreateItemField, createItemSchema } from "@/lib/validations/item";
@@ -161,7 +162,18 @@ function CreateItemForm({ titleRef, defaultType, pending, onPendingChange, onCre
           error={fieldErrors.description}
           rows={2}
         />
-        {fields.content && (
+        {fields.content && fields.language && (
+          <CodeEditorField
+            name="content"
+            label="Content"
+            value={values.content}
+            onChange={(content) => setValues((current) => ({ ...current, content }))}
+            language={values.language}
+            fallbackLanguage={fallbackLanguageForType(type)}
+            error={fieldErrors.content}
+          />
+        )}
+        {fields.content && !fields.language && (
           <TextareaField
             name="content"
             label="Content"
@@ -170,7 +182,7 @@ function CreateItemForm({ titleRef, defaultType, pending, onPendingChange, onCre
             error={fieldErrors.content}
             rows={6}
             spellCheck={false}
-            className={`max-h-72 text-[13px] ${fields.language ? "font-mono" : ""}`}
+            className="max-h-72 text-[13px]"
           />
         )}
         {fields.language && (
