@@ -1,9 +1,11 @@
 import { Folder } from "lucide-react";
 
+import { CodeEditor } from "@/components/items/CodeEditor";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { ItemDetail } from "@/lib/db/items";
 import { formatDate } from "@/lib/format";
+import { fallbackLanguageForType, isCodeItemType } from "@/lib/item-fields";
 import { isHttpUrl } from "@/lib/url";
 
 interface DetailSectionProps {
@@ -39,6 +41,18 @@ function ItemContent({ item }: ItemContentProps) {
       </a>
     ) : (
       <p className="text-sm break-all">{item.url}</p>
+    );
+  }
+
+  if (item.content && isCodeItemType(item.type.slug)) {
+    return (
+      <CodeEditor
+        value={item.content}
+        language={item.language}
+        fallbackLanguage={fallbackLanguageForType(item.type.slug)}
+        readOnly
+        ariaLabel={`${item.title} content`}
+      />
     );
   }
 

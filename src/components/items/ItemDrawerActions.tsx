@@ -1,13 +1,12 @@
 "use client";
 
 import { Check, Copy, Pencil, Pin, Star } from "lucide-react";
-import { useEffect, useState } from "react";
 
 import { DeleteItemDialog } from "@/components/items/DeleteItemDialog";
 import { Button } from "@/components/ui/button";
+import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard";
 import type { ItemDetail } from "@/lib/db/items";
 
-const COPY_FEEDBACK_MS = 1500;
 const COMING_SOON = "Coming soon";
 
 interface CopyButtonProps {
@@ -15,22 +14,10 @@ interface CopyButtonProps {
 }
 
 function CopyButton({ text }: CopyButtonProps) {
-  const [copied, setCopied] = useState(false);
+  const { copied, copy } = useCopyToClipboard();
 
-  useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), COPY_FEEDBACK_MS);
-    return () => clearTimeout(timer);
-  }, [copied]);
-
-  async function handleCopy() {
-    if (!text) return;
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-    } catch {
-      // Clipboard access denied (e.g. insecure context): leave the button as is.
-    }
+  function handleCopy() {
+    if (text) void copy(text);
   }
 
   return (

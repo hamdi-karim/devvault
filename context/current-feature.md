@@ -1,18 +1,35 @@
-# Current Feature
+# Current Feature: Code Editor
 
-<!-- Feature name and short description -->
+A CodeMirror 6 `CodeEditor` component (One Dark, macOS-style header with window dots, language label and copy button) for **snippet** and **command** items in the create, edit and detail views. Spec: `context/features/code-editor-spec.md`.
 
 ## Feature Status
 
-<!-- Not started | In progress | Completed -->
+In Progress
 
 ## Goals
 
-<!-- Goals and Requirements -->
+- `CodeEditor` built on `@uiw/react-codemirror` + `@codemirror/theme-one-dark`, with the editor/gutter background overridden to match the app's dark surface, loaded with `next/dynamic` (`ssr: false`)
+- Props: `value`, `onChange?`, `language?: string | null`, `fallbackLanguage?` (commands pass `"shell"`), `readOnly?` (default false), and an accessible name (`id` / `aria-labelledby` / `ariaLabel`); works as a controlled input in the existing forms
+- Language resolution helper (e.g. `src/lib/code-language.ts`) using `@codemirror/language-data` `LanguageDescription.matchLanguageName`, lazy `load()`; header label is the matched name (`ts` → "TypeScript"), no match/empty → "Plain text"; Vitest tests for it
+- Commands with no language render as `shell` at render time only; never saved as `shell`
+- Changing the Language field in create/edit forms re-highlights the editor live
+- Snippets/commands use `CodeEditor` in `CreateItemDialog`, `ItemEditForm` and the drawer detail view (read-only, replacing the `<pre>`); other types keep `Textarea` / the `<pre>`
+- Header: decorative window dots (`aria-hidden`), language label right-aligned next to Copy; Copy copies the full (current, unsaved in edit) value, check + "Copied" for 2s, Sonner error toast on failure, disabled when empty/whitespace
+- Drawer action-bar Copy stays for every type (fixed spot); snippets/commands also get the editor header Copy; both Copy buttons share `useCopyToClipboard` (`src/hooks/use-copy-to-clipboard.ts`): "Copied" for 2s, error toast on failure
+- Editor: line numbers on, no wrapping (horizontal scroll, also in the drawer), `basicSetup` with autocompletion, fold gutter and search off; history, bracket matching, indent on input kept
+- Read-only: `EditorView.editable.of(false)` (selectable, no cursor, no active-line highlight), but focusable (`tabindex="0"`) so keyboard users can scroll long lines with the arrow keys; Esc there closes the drawer as usual. Edit: placeholder "Paste or write your code…", active-line highlight, Tab inserts 2 spaces
+- Esc inside the editor (edit mode) doesn't close the drawer/dialog: it's stopped and turns on `temporarilySetTabFocusMode`, so Esc then Tab moves focus out; Esc outside the editor closes as usual
+- Accessible name via `EditorView.contentAttributes`; `fieldErrors.content` still shown below the editor
+- Height grows with content: min 120px (edit) / auto (read-only), max 400px, then vertical scroll with a thin themed scrollbar (WebKit + Firefox `scrollbar-color`); dialog and drawer scroll internally at 390px without the page jumping
+- No CodeMirror in list views (`ItemCard` preview unchanged, no Shiki) and not in the initial page bundle
 
 ## Notes
 
-<!-- Any extra notes -->
+- `language` is free text (max 50 chars, placeholder "e.g. typescript"); seed data uses `typescript`, `bash`, `dockerfile`
+- Current content fields: `TextareaField` in `CreateItemDialog.tsx` (`max-h-72`) and `ItemEditForm.tsx` (`max-h-96`); detail view `<pre>` in `ItemDetailBody.tsx` uses `whitespace-pre-wrap`
+- Esc conflict: the drawer is a Base UI `Sheet` and create is a `Dialog`; both close on Escape, and closing the drawer already discards unsaved edits without asking
+- Read-only `readOnly` alone still shows a cursor, hence `EditorView.editable.of(false)`
+- Tests: only the language helper (no component tests); verify in the browser with Playwright on `npm run dev` (demo user), including 390px width
 
 ## History
 

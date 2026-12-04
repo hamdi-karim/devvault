@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { creatableContentType, creatableItemFields, defaultCreatableType, editableItemFields } from "@/lib/item-fields";
+import {
+  creatableContentType,
+  creatableItemFields,
+  defaultCreatableType,
+  editableItemFields,
+  fallbackLanguageForType,
+  isCodeItemType,
+} from "@/lib/item-fields";
 
 describe("editableItemFields", () => {
   it.each([
@@ -47,4 +54,22 @@ describe("defaultCreatableType", () => {
       expect(defaultCreatableType(pathname)).toBe("snippets");
     },
   );
+});
+
+describe("isCodeItemType", () => {
+  it("is true only for snippets and commands", () => {
+    expect(isCodeItemType("snippets")).toBe(true);
+    expect(isCodeItemType("commands")).toBe(true);
+    for (const slug of ["prompts", "notes", "links", "files", "images", "unknown"]) {
+      expect(isCodeItemType(slug)).toBe(false);
+    }
+  });
+});
+
+describe("fallbackLanguageForType", () => {
+  it("renders commands as shell and nothing else", () => {
+    expect(fallbackLanguageForType("commands")).toBe("shell");
+    expect(fallbackLanguageForType("snippets")).toBeUndefined();
+    expect(fallbackLanguageForType("notes")).toBeUndefined();
+  });
 });

@@ -7,7 +7,20 @@ import {
   SYSTEM_ITEM_TYPES,
 } from "@/lib/constants/item-types";
 
-const LANGUAGE_TYPE_SLUGS = new Set(["snippets", "commands"]);
+// Code types: they have a language and use the code editor for their content.
+const CODE_TYPE_SLUGS = new Set(["snippets", "commands"]);
+
+export function isCodeItemType(typeSlug: string): boolean {
+  return CODE_TYPE_SLUGS.has(typeSlug);
+}
+
+// Commands without a language are highlighted as shell. Render-time only:
+// this value is never written to the item.
+const FALLBACK_LANGUAGE_BY_TYPE: Record<string, string> = { commands: "shell" };
+
+export function fallbackLanguageForType(typeSlug: string): string | undefined {
+  return FALLBACK_LANGUAGE_BY_TYPE[typeSlug];
+}
 
 export interface EditableItemFields {
   content: boolean;
@@ -23,7 +36,7 @@ export interface ItemFieldsSource {
 export function editableItemFields({ contentType, type }: ItemFieldsSource): EditableItemFields {
   return {
     content: contentType === "TEXT",
-    language: contentType === "TEXT" && LANGUAGE_TYPE_SLUGS.has(type.slug),
+    language: contentType === "TEXT" && isCodeItemType(type.slug),
     url: contentType === "URL",
   };
 }
